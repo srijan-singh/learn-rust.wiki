@@ -15,3 +15,20 @@ The first spaces variable is a string type and the second spaces variable is a n
     let mut spaces = "   ";
     spaces = spaces.len();
 ```
+
+The error says we’re not allowed to mutate a variable’s type:
+
+```shell
+$ cargo run
+   Compiling variables v0.1.0 (file:///projects/variables)
+error[E0308]: mismatched types
+ --> src/main.rs:3:14
+  |
+2 |     let mut spaces = "   ";
+  |                      ----- expected due to this value
+3 |     spaces = spaces.len();
+  |              ^^^^^^^^^^^^ expected `&str`, found `usize`
+
+For more information about this error, try `rustc --explain E0308`.
+error: could not compile `variables` (bin "variables") due to 1 previous error
+```
