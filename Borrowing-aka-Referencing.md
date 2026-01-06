@@ -44,13 +44,33 @@ var3[z]-- Exclusive Borrow -->var1;
 ```
 - we can't use y after z declaration, as any modification by z will create inconsistency with data
 
+
 ```rust
-fn main() {
+fn invalid() {
     let mut x = String::from("hello");
-    let y = &x;
-    println!("{}", y); // no issues
     let z = &mut x;
+    let y = &x; // throws error as z is modifying x
     println!("{}", z);
-    println!("{}", y); // throws error
+    println!("{}", y);
+    println!("{}", x);
+}
+```
+
+```mermaid
+graph LR;
+var1([x])-->heap[("hello")]
+var3[z]-- Exclusive Borrow -->var1;
+var2[[y]]-- Shared Borrow --> var3;
+```
+- acceptable as y is referring after any potential changes that can be made by z to x
+
+```rust
+fn valid() {
+    let mut x = String::from("hello");
+    let z = &mut x;
+    let y = &z; // acceptable as follows NLL (Non Lexical Lifetimes)
+    println!("{}", z);
+    println!("{}", y);
+    println!("{}", x);
 }
 ```
