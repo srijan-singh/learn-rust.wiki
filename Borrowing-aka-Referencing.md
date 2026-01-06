@@ -2,14 +2,27 @@
 
 Creating a pointer referring to the actual variable
 
+Legend
 ```mermaid
 graph LR;
-a>pointer] --> b[variable] --> c[("apple")];
+x([variable]) --> y[("value")];
+a[mutable reference] -- Exclusive Borrow --> x;
+b[[immutable reference]] -- Shared Borrow --> x;
 ```
+
+## Mutable Reference
+
+```mermaid
+graph LR;
+var1([x])-->heap[("hello")];
+var2[y] -- Exclusive Borrow --> var1;
+var3[z] -- Exclusive Borrow --> var2;
+```
+- using y after z will create a race condition, we can only after z is done with it.
 
 ```rust
 fn main() {
-    let x = String::from("apple");
+    let x = String::from("hello");
     let mut y = &x;       // y is an immutable reference to the reference x
     let z = &mut y;       // z is a mutable reference to y (&(&mut String))
 
@@ -18,5 +31,26 @@ fn main() {
     println!("{}", y);    // OK: Using y after it was released by z
 
     println!("{}", z);    // ERROR: Use after invalidation
+}
+```
+
+## Mutable and Immutable Reference
+
+```mermaid
+graph LR;
+var1([x])-->heap[("hello")]
+var2[[y]]-- Shared Borrow --> var1;
+var3[z]-- Exclusive Borrow -->var1;
+```
+- we can't use y after z declaration, as any modification by z will create inconsistency with data
+
+```rust
+fn main() {
+    let mut x = String::from("hello");
+    let y = &x;
+    println!("{}", y); // no issues
+    let z = &mut x;
+    println!("{}", z);
+    println!("{}", y); // throws error
 }
 ```
